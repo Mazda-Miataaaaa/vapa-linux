@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+helper=/usr/share/calamares/helpers/calamares-sources-final
+if grep -q 'main contrib non-free non-free-firmware' "$helper"; then
+    exit 0
+fi
+grep -q 'main non-free-firmware' "$helper"
+sed -i 's/main non-free-firmware/main contrib non-free non-free-firmware/g' "$helper"

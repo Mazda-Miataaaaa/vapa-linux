@@ -1,0 +1,12 @@
+/binary/
+/.build/
+/cache/
+/chroot/
+/chroot.*
+/build.log
+/installer_firmware_details.txt
+/vapa-source.tar.gz
+/*.iso
+/*.iso.*
+/*.img
+/*.squashfs
