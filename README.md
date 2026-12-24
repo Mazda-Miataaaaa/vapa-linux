@@ -28,6 +28,8 @@ Vapa Linux is an independent Debian-based Linux distribution developed by Blue H
 
 **Current version: 0.1 (Experimental)**
 
+Development target: 0.2 — installer and desktop branding. The new image needs a VM installation test before release.
+
 Vapa Linux is currently in early development and is not recommended as a primary operating system.
 
 ## Contributing

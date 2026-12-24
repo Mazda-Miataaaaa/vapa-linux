@@ -1,0 +1,70 @@
+#!/bin/sh
+set -eu
+d=/etc/calamares
+b=$d/branding/vapa
+a=/usr/share/vapa
+mkdir -p "$a" "$b" /etc/default/grub.d /etc/xdg/fastfetch
+cp -a "$d/branding/debian/." "$b/"
+convert -size 256x256 xc:none -fill '#41dfcc' -draw 'polygon 12,40 70,40 128,161 186,40 244,40 154,222 102,222' "$a/vapa.png"
+convert -size 2560x1440 gradient:'#10162f-#164955' "$a/vapa.png" -gravity center -composite "$a/wall.png"
+cp "$a/vapa.png" "$b/vapa.png"
+sed -Ei 's/^branding:.*/branding: vapa/' "$d/settings.conf"
+grep -q '^branding: vapa' "$d/settings.conf"
+sed -Ei '
+s/^componentName:.*/componentName: vapa/
+s/^([ ]*)(productName|shortProductName):.*/\1\2: "Vapa Linux"/
+s/^([ ]*)(versionedName|shortVersionedName):.*/\1\2: "Vapa Linux 0.2"/
+s/^([ ]*)(version|shortVersion):.*/\1\2: "0.2"/
+s/^([ ]*)(productLogo|productIcon|productWelcome):.*/\1\2: "vapa.png"/
+' "$b/branding.desc"
+grep -q 'Vapa Linux 0.2' "$b/branding.desc"
+sed -i '/^Name/ s/Debian\( GNU\/Linux\)\?\( 13\)\?/Vapa Linux 0.2/g; s|^Icon=.*|Icon=/usr/share/vapa/vapa.png|' /usr/share/applications/calamares-install-debian.desktop
+# Keep Debian vendor metadata intact behind the local override.
+rm -f /etc/os-release
+cat >/etc/os-release <<'OS'
+NAME="Vapa Linux"
+PRETTY_NAME="Vapa Linux 0.2"
+ID=vapa
+ID_LIKE=debian
+VERSION_ID="0.2"
+VERSION="0.2"
+VERSION_CODENAME=trixie
+OS
+printf 'Vapa Linux 0.2 \\n \\l\n\n' >/etc/issue
+echo 'GRUB_DISTRIBUTOR="Vapa Linux"' >/etc/default/grub.d/60-vapa.cfg
+echo '{"logo":{"type":"file","source":"/usr/share/vapa/logo.txt"}}' >/etc/xdg/fastfetch/config.jsonc
+cat >"$a/logo.txt" <<'LOGO'
+██      ██
+ ██    ██
+  ██  ██
+   ████
+LOGO
+mkdir -p /etc/xdg/autostart
+cat >"$a/wallpaper" <<'WALL'
+#!/bin/sh
+for i in 1 2 3 4 5 6 7 8 9 10; do
+    keys=$(xfconf-query -c xfce4-desktop -l | grep '/last-image$') || true
+    if [ -n "$keys" ]; then
+        for key in $keys; do
+            xfconf-query -c xfce4-desktop -p "$key" -s /usr/share/vapa/wall.png || exit 1
+        done
+        mkdir -p "$HOME/.config/autostart"
+        printf '[Desktop Entry]\nType=Application\nHidden=true\n' >"$HOME/.config/autostart/vapa-wall.desktop"
+        exit 0
+    fi
+    sleep 1
+done
+WALL
+cat >/etc/xdg/autostart/vapa-wall.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Vapa Linux wallpaper
+OnlyShowIn=XFCE;
+Exec=/bin/sh /usr/share/vapa/wallpaper
+DESKTOP
+p=/usr/share/plymouth/themes/vapa
+mkdir -p "$p"
+cp -a /usr/share/plymouth/themes/spinner/. "$p/"
+sed 's|themes/spinner|themes/vapa|g;s/^Name=.*/Name=Vapa Linux/' "$p/spinner.plymouth" >"$p/vapa.plymouth"
+convert "$a/vapa.png" -resize 96x96 "$p/watermark.png"
+plymouth-set-default-theme -R vapa
